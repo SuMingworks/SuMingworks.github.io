@@ -33,7 +33,7 @@
     />
 
     <title>音频之眼 AudioEyes - 实时 3D 音乐可视化平台</title>
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -48,9 +48,8 @@
         "isAccessibleForFree": true
       }
     </script>
-    <script type="module" crossorigin src="/assets/main-C9DOwQLO.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/preload-helper-zJ_50EbN.js">
-    <link rel="stylesheet" crossorigin href="/assets/main-D3zy7ViE.css">
+    <script type="module" crossorigin src="/assets/main-D0chDiuJ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-BaauWt0q.css">
   </head>
   <body>
     <noscript>
@@ -80,20 +79,19 @@
       <div id="playlist-container">
         <h3 id="playlist-title">
           <i class="fas fa-list"></i> 播放列表
+          <input id="playlistSearch" type="search" aria-label="搜索歌曲" placeholder="搜歌" autocomplete="off">
           <button id="playlistViewToggle" type="button" aria-label="切换为封面列表" aria-pressed="false" title="切换为封面列表">封面</button>
-          <button id="expandPlaylist" title="展开播放列表">
-            <i class="fas fa-expand"></i>
-          </button>
         </h3>
         <div id="playlist-scroll-container">
           <ul id="playlist"></ul>
-          <div id="playlist-empty">播放列表为空</div>
+          <div id="playlist-empty" role="status">播放列表为空</div>
         </div>
         <!-- 保留播放列表基本控制，但移除可能的多余控制栏 -->
         <div class="playlist-controls">
           <button id="clearPlaylist"><i class="fas fa-trash"></i> 清空</button>
           <button id="shufflePlaylist"><i class="fas fa-random"></i> 随机</button>
         </div>
+        <span id="playlistResizeHandle" title="拖动调整播放列表大小" aria-hidden="true"></span>
       </div>
 
       <!-- ===== 底部 Dock Bar（功能栏） ===== -->
@@ -114,8 +112,11 @@
               <label for="folderInput" class="dock-btn dock-label" title="选择音频文件">
                 <i class="fas fa-folder-open"></i>
               </label>
-              <button id="musicDirectoryButton" type="button" class="dock-btn" title="选择并记住本地音乐文件夹" aria-label="选择并记住本地音乐文件夹">
+              <button id="musicDirectoryButton" aria-describedby="musicDirectoryStatus" type="button" class="dock-btn" title="选择并记住本地音乐文件夹" aria-label="选择并记住本地音乐文件夹">
                 <i class="fas fa-folder-plus" aria-hidden="true"></i>
+              </button>
+              <button id="playlistToggleButton" type="button" class="dock-btn" title="隐藏播放列表" aria-label="隐藏播放列表" aria-controls="playlist-container" aria-expanded="true">
+                <i class="fas fa-list" aria-hidden="true"></i>
               </button>
               <button id="reconnectMusicDirectoryButton" type="button" class="dock-btn" title="重新连接已记住的音乐文件夹" aria-label="重新连接已记住的音乐文件夹" style="display: none">
                 <i class="fas fa-rotate" aria-hidden="true"></i>
@@ -160,6 +161,8 @@
             </div>
           </div>
 
+          <div id="musicDirectoryStatus" class="dock-directory-status" role="status" aria-atomic="true"></div>
+
           <!-- 播放进度条 -->
           <div class="dock-progress-bar">
             <span class="dock-progress-time" id="currentTime">00:00</span>
@@ -192,7 +195,11 @@
               title="帮助"
               aria-label="帮助"
             >
-              <i class="fas fa-question-circle"></i>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9.25" />
+                <path d="M9.3 9a2.75 2.75 0 0 1 5.4.7c0 2.1-2.7 2.2-2.7 4" />
+                <circle cx="12" cy="16.7" r="1" fill="currentColor" stroke="none" />
+              </svg>
             </button>
             <button
               id="controlCenterClose"
@@ -200,7 +207,9 @@
               type="button"
               aria-label="关闭控制中心"
             >
-              &times;
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m5 5 14 14M19 5 5 19" />
+              </svg>
             </button>
           </div>
         </header>
@@ -268,11 +277,214 @@
               ><span class="control-center-status" aria-hidden="true"></span>
             </button>
             <button type="button" class="control-center-tab" role="tab" aria-selected="false"
+              data-control-page="appearance" aria-controls="panelAppearance">
+              <i class="fas fa-palette" aria-hidden="true"></i><span>外观</span>
+            </button>
+            <button type="button" class="control-center-tab" role="tab" aria-selected="false" data-control-page="pet" aria-controls="miyaxingPetPanel"><i class="fas fa-star" aria-hidden="true"></i><span>伴音</span></button>
+            <button type="button" class="control-center-tab" role="tab" aria-selected="false"
               data-control-page="gesture" aria-controls="gestureSettingsPanel">
               <i class="fas fa-hand" aria-hidden="true"></i><span>手势</span>
             </button>
           </nav>
           <div id="controlCenterContent" class="control-center-content">
+            <section id="panelAppearance" class="settings-panel panel-appearance" aria-label="全局面板外观" hidden>
+              <details open>
+                <summary>背景与材质</summary>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccBackgroundColor">背景颜色</label>
+                  <input type="color" id="ccBackgroundColor" value="#0a0c16" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccBackgroundOpacity">背景不透明度（%）</label>
+                  <input type="range" id="ccBackgroundOpacity" min="0" max="100" value="86" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccBlur">背景模糊强度（px）</label>
+                  <input type="range" id="ccBlur" min="0" max="60" value="28" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccSaturation">背景饱和度（%）</label>
+                  <input type="range" id="ccSaturation" min="0" max="200" value="140" />
+                </div>
+              </details>
+              <details open>
+                <summary>控件配色</summary>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccAccentMode">控件配色</label>
+                  <select id="ccAccentMode">
+                    <option value="auto" selected>自动跟随背景</option>
+                    <option value="custom">自定义强调色</option>
+                  </select>
+                </div>
+                <div class="settings-row" id="ccAccentRow" hidden>
+                  <label class="settings-label" for="ccAccentColor">强调色</label>
+                  <input type="color" id="ccAccentColor" value="#4ecdc4" />
+                </div>
+              </details>
+              <details>
+                <summary>文字样式</summary>
+                <div class="settings-row appearance-color">
+                  <label class="settings-label" for="ccPrimaryMode">主文字颜色</label>
+                  <select id="ccPrimaryMode">
+                    <option value="auto">自动</option>
+                    <option value="custom">自定义</option>
+                  </select>
+                  <input type="color" id="ccPrimaryColor" aria-label="自定义主文字颜色" value="#ffffff" hidden />
+                </div>
+                <div class="settings-row appearance-color">
+                  <label class="settings-label" for="ccSecondaryMode">次级文字颜色</label>
+                  <select id="ccSecondaryMode">
+                    <option value="auto">自动</option>
+                    <option value="custom">自定义</option>
+                  </select>
+                  <input type="color" id="ccSecondaryColor" aria-label="自定义次级文字颜色" value="#bbc2d0" hidden />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccTextShadow">文字阴影强度（%）</label>
+                  <input type="range" id="ccTextShadow" min="0" max="100" value="0" />
+                </div>
+              </details>
+              <details>
+                <summary>边框与圆角</summary>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccBorderStyle">边框样式</label>
+                  <select id="ccBorderStyle">
+                    <option value="plain">常规</option>
+                    <option value="spark" selected>星芒边框</option>
+                  </select>
+                </div>
+                <div class="settings-row appearance-color">
+                  <label class="settings-label" for="ccBorderMode">边框颜色</label>
+                  <select id="ccBorderMode">
+                    <option value="auto">默认白色</option>
+                    <option value="custom">自定义</option>
+                  </select>
+                  <input type="color" id="ccBorderColor" aria-label="自定义边框颜色" value="#ffffff" hidden />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccBorderOpacity">边框不透明度（%）</label>
+                  <input type="range" id="ccBorderOpacity" min="0" max="100" value="12" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccBorderWidth">边框粗细（px）</label>
+                  <input type="range" id="ccBorderWidth" min="0" max="5" value="1" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccPanelRadius">面板圆角（px）</label>
+                  <input type="range" id="ccPanelRadius" min="0" max="50" value="18" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccControlRadius">内部控件圆角（px）</label>
+                  <input type="range" id="ccControlRadius" min="0" max="24" value="8" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccBorderGlow">边框发光强度（%）</label>
+                  <input type="range" id="ccBorderGlow" min="0" max="100" value="0" />
+                </div>
+              </details>
+              <details>
+                <summary>按钮镜面高光</summary>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccSpecularEnabled">启用镜面高光</label>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="ccSpecularEnabled" checked />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccSpecularIdle">静止亮度（%）</label>
+                  <input type="range" id="ccSpecularIdle" min="0" max="100" value="35" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccSpecularIntensity">交互亮度（%）</label>
+                  <input type="range" id="ccSpecularIntensity" min="0" max="100" value="100" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccSpecularDistance">感应距离（px）</label>
+                  <input type="range" id="ccSpecularDistance" min="0" max="400" value="250" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccSpecularSpeed">跟随速度（%）</label>
+                  <input type="range" id="ccSpecularSpeed" min="1" max="100" value="35" />
+                </div>
+              </details>
+              <details>
+                <summary>阴影与高光</summary>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccHighlightOpacity">顶部高光强度（%）</label>
+                  <input type="range" id="ccHighlightOpacity" min="0" max="100" value="8" />
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccShadowOpacity">外阴影强度（%）</label>
+                  <input type="range" id="ccShadowOpacity" min="0" max="100" value="52" />
+                </div>
+              </details>
+              <details open>
+                <summary>界面自动隐藏</summary>
+                <div class="settings-row">
+                  <label class="settings-label" for="uiIdleToggle">自动隐藏其他界面</label>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="uiIdleToggle" checked />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="settings-row">
+                  <label class="settings-label" for="uiIdleDelay">隐藏时间（秒）</label>
+                  <input type="number" id="uiIdleDelay" min="1" max="60" step="1" value="5" />
+                </div>
+              </details>
+              <details id="ccGuiAdvanced">
+                <summary>动画控制面板 · 高级设置</summary>
+                <div class="settings-row">
+                  <label class="settings-label" for="ccGuiMode">外观模式</label>
+                  <select id="ccGuiMode">
+                    <option value="follow">跟随系统外观</option>
+                    <option value="custom">独立调整</option>
+                  </select>
+                </div>
+                <div id="ccGuiOptions" hidden>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiOpacity">背景不透明度（%）</label>
+                    <input type="range" id="ccGuiOpacity" min="0" max="100" value="70" />
+                  </div>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiBlur">背景模糊（px）</label>
+                    <input type="range" id="ccGuiBlur" min="0" max="40" value="16" />
+                  </div>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiRadius">面板圆角（px）</label>
+                    <input type="range" id="ccGuiRadius" min="0" max="24" value="10" />
+                  </div>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiWidth">面板宽度（px）</label>
+                    <input type="range" id="ccGuiWidth" min="240" max="400" value="280" />
+                  </div>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiFont">字号（px）</label>
+                    <input type="range" id="ccGuiFont" min="10" max="16" value="11" />
+                  </div>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiHeight">控件高度（px）</label>
+                    <input type="range" id="ccGuiHeight" min="18" max="36" value="22" />
+                  </div>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiGroup">分组背景强度（%）</label>
+                    <input type="range" id="ccGuiGroup" min="0" max="30" step="0.5" value="5.5" />
+                  </div>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiAccent">强调色</label>
+                    <input type="color" id="ccGuiAccent" value="#4fc3f7" />
+                  </div>
+                  <div class="settings-row">
+                    <label class="settings-label" for="ccGuiShadow">面板阴影</label>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="ccGuiShadow" checked />
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </details>
+            </section>
             <section id="gestureSettingsPanel" class="settings-panel bg-settings-panel gesture-settings-panel" hidden>
               <h3>摄像头手势</h3>
               <p>用手代替鼠标控制当前动画。画面只在本机识别。</p>
@@ -425,7 +637,7 @@
         </div>
       </div>
     </div>
-
+
 
     <!-- Dock 设置面板 -->
     <div
@@ -506,18 +718,6 @@
             <input type="checkbox" id="dockMaterialToggle" />
             <span class="toggle-slider"></span>
           </label>
-        </div>
-        <div class="settings-divider"></div>
-        <div class="settings-row">
-          <label class="settings-label" for="uiIdleToggle">自动隐藏其他界面</label>
-          <label class="toggle-switch">
-            <input type="checkbox" id="uiIdleToggle" checked />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-        <div class="settings-row">
-          <label class="settings-label" for="uiIdleDelay">隐藏时间（秒）</label>
-          <input type="number" id="uiIdleDelay" min="1" max="60" step="1" value="5" style="width: 72px" />
         </div>
       </div>
     </div>
