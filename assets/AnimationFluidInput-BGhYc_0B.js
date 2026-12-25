@@ -1,1 +1,0 @@
-import{n as e}from"./pointer-input-CnfJFUJ4.js";import{o as t,s as n}from"./VisualizationApp-DTJNNXFw.js";function r(r,i,a={}){let o,s=t=>{o?.(),o=t?e(r,i,a):void 0};s(t());let c=n(s);return()=>{c(),o?.(),o=void 0}}export{r as t};

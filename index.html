@@ -48,8 +48,8 @@
         "isAccessibleForFree": true
       }
     </script>
-    <script type="module" crossorigin src="/assets/main-D0chDiuJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/main-BaauWt0q.css">
+    <script type="module" crossorigin src="/assets/main-pLhi7B9C.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-CP7Kp8RH.css">
   </head>
   <body>
     <noscript>
@@ -290,54 +290,65 @@
             <section id="panelAppearance" class="settings-panel panel-appearance" aria-label="全局面板外观" hidden>
               <details open>
                 <summary>背景与材质</summary>
-                <div class="settings-row">
-                  <label class="settings-label" for="ccBackgroundColor">背景颜色</label>
-                  <input type="color" id="ccBackgroundColor" value="#0a0c16" />
+                <div class="settings-row color-palette" id="ccBackgroundRow">
+                  <span class="settings-label">背景颜色</span>
+                  <input type="hidden" id="ccBackgroundPreset" value="#0a0c16">
+                  <div role="radiogroup" aria-label="背景预设色">
+                    <input type="radio" name="ccBackground" value="#0a0c16" aria-label="午夜蓝黑" title="午夜蓝黑" checked>
+                    <input type="radio" name="ccBackground" value="#2457c5" aria-label="宝石蓝" title="宝石蓝">
+                    <input type="radio" name="ccBackground" value="#008278" aria-label="孔雀绿" title="孔雀绿">
+                    <input type="radio" name="ccBackground" value="#7133aa" aria-label="紫罗兰" title="紫罗兰">
+                    <input type="radio" name="ccBackground" value="#c33860" aria-label="莓果红" title="莓果红">
+                    <input type="radio" name="ccBackground" value="#e57829" aria-label="柑橘橙" title="柑橘橙">
+                    <input type="radio" name="ccBackground" value="#ffdf83" aria-label="奶油黄" title="奶油黄">
+                    <input type="radio" name="ccBackground" value="#ffffff" aria-label="纯白" title="纯白">
+                  </div>
+                  <input type="color" id="ccBackgroundColor" value="#0a0c16" aria-label="自定义背景颜色" title="自定义背景颜色" />
                 </div>
                 <div class="settings-row">
                   <label class="settings-label" for="ccBackgroundOpacity">背景不透明度（%）</label>
-                  <input type="range" id="ccBackgroundOpacity" min="0" max="100" value="86" />
+                  <input type="range" id="ccBackgroundOpacity" min="0" max="100" value="40" />
                 </div>
                 <div class="settings-row">
                   <label class="settings-label" for="ccBlur">背景模糊强度（px）</label>
-                  <input type="range" id="ccBlur" min="0" max="60" value="28" />
+                  <input type="range" id="ccBlur" min="0" max="60" value="12" />
                 </div>
                 <div class="settings-row">
                   <label class="settings-label" for="ccSaturation">背景饱和度（%）</label>
-                  <input type="range" id="ccSaturation" min="0" max="200" value="140" />
+                  <input type="range" id="ccSaturation" min="0" max="200" value="180" />
                 </div>
               </details>
               <details open>
                 <summary>控件配色</summary>
-                <div class="settings-row">
-                  <label class="settings-label" for="ccAccentMode">控件配色</label>
-                  <select id="ccAccentMode">
-                    <option value="auto" selected>自动跟随背景</option>
-                    <option value="custom">自定义强调色</option>
-                  </select>
-                </div>
-                <div class="settings-row" id="ccAccentRow" hidden>
-                  <label class="settings-label" for="ccAccentColor">强调色</label>
-                  <input type="color" id="ccAccentColor" value="#4ecdc4" />
+                <div class="settings-row color-palette" id="ccPresetRow">
+                  <input type="hidden" id="ccAccentMode" value="preset">
+                  <input type="hidden" id="ccAccentPreset" value="#7cd4ff">
+                  <div role="radiogroup" aria-label="预设色">
+                    <input type="radio" name="ccPreset" value="#7cd4ff" aria-label="冰蓝" title="冰蓝" checked>
+                    <input type="radio" name="ccPreset" value="#4ecdc4" aria-label="青碧" title="青碧">
+                    <input type="radio" name="ccPreset" value="#87e6a2" aria-label="薄荷绿" title="薄荷绿">
+                    <input type="radio" name="ccPreset" value="#ffd166" aria-label="琥珀黄" title="琥珀黄">
+                    <input type="radio" name="ccPreset" value="#ff987c" aria-label="珊瑚橙" title="珊瑚橙">
+                    <input type="radio" name="ccPreset" value="#ff99c8" aria-label="樱花粉" title="樱花粉">
+                    <input type="radio" name="ccPreset" value="#bda5ff" aria-label="薰衣草紫" title="薰衣草紫">
+                    <input type="radio" name="ccPreset" value="#dce3ef" aria-label="银白" title="银白">
+                  </div>
+                  <input type="color" id="ccAccentColor" value="#4ecdc4" aria-label="自定义颜色" title="自定义颜色" />
                 </div>
               </details>
               <details>
                 <summary>文字样式</summary>
-                <div class="settings-row appearance-color">
-                  <label class="settings-label" for="ccPrimaryMode">主文字颜色</label>
-                  <select id="ccPrimaryMode">
-                    <option value="auto">自动</option>
-                    <option value="custom">自定义</option>
-                  </select>
-                  <input type="color" id="ccPrimaryColor" aria-label="自定义主文字颜色" value="#ffffff" hidden />
+                <div class="settings-row color-palette">
+                  <span class="settings-label">主文字颜色</span>
+                  <input type="hidden" id="ccPrimaryMode" value="auto">
+                  <div role="radiogroup" aria-label="主文字颜色" id="ccPrimaryOptions"></div>
+                  <input type="color" id="ccPrimaryColor" aria-label="自定义主文字颜色" title="自定义主文字颜色" value="#ffffff" />
                 </div>
-                <div class="settings-row appearance-color">
-                  <label class="settings-label" for="ccSecondaryMode">次级文字颜色</label>
-                  <select id="ccSecondaryMode">
-                    <option value="auto">自动</option>
-                    <option value="custom">自定义</option>
-                  </select>
-                  <input type="color" id="ccSecondaryColor" aria-label="自定义次级文字颜色" value="#bbc2d0" hidden />
+                <div class="settings-row color-palette">
+                  <span class="settings-label">次级文字颜色</span>
+                  <input type="hidden" id="ccSecondaryMode" value="auto">
+                  <div role="radiogroup" aria-label="次级文字颜色" id="ccSecondaryOptions"></div>
+                  <input type="color" id="ccSecondaryColor" aria-label="自定义次级文字颜色" title="自定义次级文字颜色" value="#bbc2d0" />
                 </div>
                 <div class="settings-row">
                   <label class="settings-label" for="ccTextShadow">文字阴影强度（%）</label>
@@ -353,13 +364,11 @@
                     <option value="spark" selected>星芒边框</option>
                   </select>
                 </div>
-                <div class="settings-row appearance-color">
-                  <label class="settings-label" for="ccBorderMode">边框颜色</label>
-                  <select id="ccBorderMode">
-                    <option value="auto">默认白色</option>
-                    <option value="custom">自定义</option>
-                  </select>
-                  <input type="color" id="ccBorderColor" aria-label="自定义边框颜色" value="#ffffff" hidden />
+                <div class="settings-row color-palette">
+                  <span class="settings-label">边框颜色</span>
+                  <input type="hidden" id="ccBorderMode" value="auto">
+                  <div role="radiogroup" aria-label="边框颜色" id="ccBorderOptions"></div>
+                  <input type="color" id="ccBorderColor" aria-label="自定义边框颜色" title="自定义边框颜色" value="#ffffff" />
                 </div>
                 <div class="settings-row">
                   <label class="settings-label" for="ccBorderOpacity">边框不透明度（%）</label>
